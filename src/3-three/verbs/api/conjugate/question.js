@@ -24,6 +24,22 @@ const possessive = /^(my|your|his|her|its|our|their)$/
 export const isPolar = target => target === 'negative' || target === 'positive'
 // These open a new clause, instead of extending a subject: 'do the dishes [before] you leave'
 const clause = /^(before|after|when|since|until|till|as|while|if|because|though|although|but|yet)$/
+// These can be a whole subject: 'is [this] a dog', but 'is [this dog] yours'
+const demonstrative = /^(this|that|these|those)$/
+
+// A demonstrative is the subject on its own, unless a noun of its own follows: 'is this [real estate] expensive'
+const standsAlone = function (terms, i) {
+  let next = i + 1
+  while (terms.eq(next).has('#Adj')) {
+    next += 1
+  }
+  const term = terms.eq(next)
+  // 'is [this one] broken', 'are [those who left] coming back'
+  if (term.has('(#Value|who)')) {
+    return false
+  }
+  return !term.has('#NN') || term.has('(#Pron|#Poss)')
+}
 
 // A copula's subject can seem to swallow its predicate: 'is the book on the table?'
 // The last preposition with an object usually divides them. Returns null if there is no subject.
@@ -104,7 +120,8 @@ const parseQuestion = function (sentence, target) {
   let end = start
   // Pronouns and ordinary noun subjects, including coordinated names and
   // prepositional modifiers. Stop at the lexical verb/remaining auxiliaries.
-  if (pronoun) {
+  // A demonstrative after 'do' or 'have' can be its object instead: 'do this now'
+  if (pronoun || (copula && demonstrative.test(first) && standsAlone(terms, start))) {
     end += 1
   } else {
     if (at(end).has('#Prep')) return null
@@ -158,12 +175,16 @@ const parseQuestion = function (sentence, target) {
     // Otherwise a phrase can be the predicate: 'Is Tom a doctor?', 'Is the book on the table?'
     const predicate = words.findIndex((word, i) => i > start && (possessive.test(word) || (word !== 'of' && at(i).has('(#Det|#Prep)'))))
     if (!wh && predicate > -1) {
-      // Leave an unclear subject to the ordinary path: 'Is this your dog?'
+      // Leave an unclear subject to the ordinary path: 'Is either your dog?'
       if (!terms.slice(start, predicate).has('#NN')) {
         return null
       }
       end = predicate
     }
+  }
+  // A copula needs a predicate, so a demonstrative's noun can be it: 'is this [real life]?', but 'is this thing on?'
+  if (copula && !wh && end >= len && demonstrative.test(first) && !terms.slice(start, end).has('#Prep')) {
+    end = start + 1
   }
   // Adding a 'not' can go without a predicate: 'Did you?' -> 'Did you not?'
   const bare = polar && asked && !command && end >= len
