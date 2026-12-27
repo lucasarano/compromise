@@ -322,6 +322,14 @@ const rules = [
   ['#Poss #Pres #Particle?', NN, { n: '(#Ger|#Cop|her)' }], // anna's eating vs anna's eating lunch
   // my [teachers] dog → Possessive
   ['(my|our|their|her|his|its) [(#Plur && #Actor)] #NN', Poss],
+  // gave [her] the book, told [her] about it → remove Possessive (not: her on-screen persona, her down payment)
+  [
+    '[her] (#Prep|#Pron|a|an|the|this|that|these|those|some|any|another|to)',
+    null,
+    { n: '(@hasHyphen|down|off)', u: Poss },
+  ],
+  // I like [her], it was [her] → remove Possessive
+  ['[her]$', null, { u: Poss }],
 
   // 10th of a [second] → Singular; remove Value
   ['#Val of a [second]', Sing, { u: Val }],
