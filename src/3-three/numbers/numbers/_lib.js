@@ -18,7 +18,13 @@ const convert = (view, tag, skip, getFormat) => {
     if (obj.num === null) {
       return val
     }
-    const str = format(obj, getFormat(val))
+    // only a whole number has an ordinal form - not 'a third' or '1.5'
+    const whole = Number.isInteger(obj.num)
+    if (tag === Ord && !whole) {
+      return val
+    }
+    const fmt = getFormat(val)
+    const str = format(obj, fmt === Ord && !whole ? Card : fmt)
     dropPreSign(val, str)
     val.replaceWith(str, { tags: true, possessives: true })
     // Generated currency words keep their noun tags.

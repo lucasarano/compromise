@@ -105,8 +105,8 @@ const addMethod = function (View) {
           return val
         }
         let num = obj.num.toLocaleString()
-        // support ordinal ending, too
-        if (val.has(ordinalMatch)) {
+        // support ordinal ending, too - but not for a fraction like 'a third'
+        if (val.has(ordinalMatch) && Number.isInteger(obj.num)) {
           num += format(obj, Ord).slice(obj.prefix.length).match(/[a-z]+/)[0]
         }
         const str = obj.prefix + num + obj.suffix
