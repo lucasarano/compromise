@@ -49,10 +49,20 @@ const toFuture = function (s) {
           m.match('is').replaceWith('will be')
           return
         }
-        // if (m.has('#PastTense')) {
-        //   m.toPresentTense()
-        //   return
-        // }
+        // a verb with its own subject starts a new clause
+        const subject = m.lookBefore('#Noun$').not('@hasComma')
+        // 'he will know she could swim'
+        if (subject.found && m.has('#Modal')) {
+          return
+        }
+        // 'he will leave before she arrives' - a plural subject agrees with the infinitive
+        if (subject.has('(he|she|it|#Singular)') && !m.has('^(#Inf|#Particle)')) {
+          // a present-tense verb already agrees - 'make the room look bigger'
+          if (!m.has('#PresentTense') || m.has('#Auxiliary')) {
+            m.toPresentTense()
+          }
+          return
+        }
         m.toInfinitive()
       })
     }
