@@ -570,8 +570,9 @@ const rules = [
     0,
     { n: `${fractionNoun} #Adj? (half|quarter)`, u: Date },
   ],
-  // two and a half → Fraction
-  ['#Card and a half', Frac],
+  // two and a half, one and a quarter, two and one half → Fraction
+  // (not 'in 1990 and a quarter century', or 'a hundred and one half-price tickets')
+  ['#Card and (a|one) (half|quarter)', Frac, { n: '(#Year|one @hasHyphen)', u: Date }],
   // five [and] three quarters → Fraction
   ['#Card [and] #Val (halves|quarters|thirds|fifths|sixths|eighths|tenths)', Frac],
   // [a half] million, [a quarter] million → Fraction
