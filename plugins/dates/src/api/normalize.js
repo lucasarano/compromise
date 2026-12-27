@@ -72,6 +72,9 @@ const normalize = function (doc, opts = {}) {
   }
   // jan - feb  (but leave 'utc-5' alone)
   doc.match('@hasDash').ifNo('#Timezone').insertAfter('to').tag('Date')
+  // jan–feb, mon-fri, june 5–july 2  (but leave 'jun-05' or 'mid-june' alone)
+  const dashed = doc.match('[(#Month|#WeekDay)] (#Month|#WeekDay)', 0).concat(doc.match('#Month [#Value] #Month', 0))
+  dashed.if('@hasHyphen').insertAfter('to').tag('Date')
   return doc
 }
 export default normalize

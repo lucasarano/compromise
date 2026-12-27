@@ -285,3 +285,29 @@ test(here + 'explicit date ranges — today=2026-09-10T10:00:00, timezone=Etc/UT
   rows.forEach(row => checkDate(t, nlp, context, row))
   t.end()
 })
+
+test(here + 'dashed date ranges — today=2026-09-10T10:00:00, timezone=Etc/UTC', t => {
+  const context = { today: '2026-09-10T10:00:00', timezone: 'Etc/UTC' }
+  const rows = [
+    // a dash with no spaces
+    ['September 30–October 2, 2026', '2026-09-30', '2026-10-02'],
+    ['September 30—October 2, 2026', '2026-09-30', '2026-10-02'],
+    ['September 30-October 2, 2026', '2026-09-30', '2026-10-02'],
+    ['December 30–January 2', '2026-12-30', '2027-01-02'],
+    ['December 2026–February 2027', '2026-12-01', '2027-02-28'],
+    ['September–November 2026', '2026-09-01', '2026-11-30'],
+    ['Sept-Nov 2026', '2026-09-01', '2026-11-30'],
+    ['October–November', '2026-10-01', '2026-11-30'],
+    ['Monday–Friday next week', '2026-09-14', '2026-09-18'],
+    ['Mon-Fri next week', '2026-09-14', '2026-09-18'],
+    // two months with a spaced dash
+    ['October – November', '2026-10-01', '2026-11-30'],
+    ['October - November', '2026-10-01', '2026-11-30'],
+    // one hyphenated date
+    ['Oct-05', '2026-10-05', '2026-10-05'],
+    ['5-Oct', '2026-10-05', '2026-10-05'],
+    ['mid-October', '2026-10-10', '2026-10-20'],
+  ]
+  rows.forEach(row => checkDate(t, nlp, context, row))
+  t.end()
+})

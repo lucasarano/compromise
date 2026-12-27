@@ -1,3 +1,6 @@
+// a dash, with or without spaces, makes a range - 'june 5 - june 10', 'june 5–june 10'
+const endsInDash = '(@hasDash|@hasHyphen)$'
+
 // chop things up into bite-size pieces
 const split = function (dates) {
   let m = null
@@ -12,7 +15,7 @@ const split = function (dates) {
 
   if (dates.has('#Month')) {
     // 'june 5, june 10'
-    m = dates.match('[#Month #Value] and? #Month', 0).ifNo('@hasDash$')
+    m = dates.match('[#Month #Value] and? #Month', 0).ifNo(endsInDash)
     if (m.found) {
       dates = dates.splitAfter(m)
     }
@@ -24,13 +27,13 @@ const split = function (dates) {
     }
 
     // 'june, august'
-    m = dates.match('^[#Month] and? #Month #Ordinal?$', 0)
+    m = dates.match('^[#Month] and? #Month #Ordinal?$', 0).ifNo(endsInDash)
     if (m.found) {
       dates = dates.splitAfter(m)
     }
 
     // 'june 5th, june 10th'
-    m = dates.match('[#Month #Value] #Month', 0).ifNo('@hasDash$')
+    m = dates.match('[#Month #Value] #Month', 0).ifNo(endsInDash)
     if (m.found) {
       dates = dates.splitAfter(m)
     }
@@ -38,7 +41,7 @@ const split = function (dates) {
 
   if (dates.has('#WeekDay')) {
     // 'tuesday, wednesday'
-    m = dates.match('^[#WeekDay] and? #WeekDay$', 0).ifNo('@hasDash$')
+    m = dates.match('^[#WeekDay] and? #WeekDay$', 0).ifNo(endsInDash)
     if (m.found) {
       dates = dates.splitAfter(m)
     }
@@ -50,7 +53,7 @@ const split = function (dates) {
     }
 
     // monday, wednesday
-    m = dates.match('[#WeekDay] (and|or|this|next)? #WeekDay', 0).ifNo('@hasDash$')
+    m = dates.match('[#WeekDay] (and|or|this|next)? #WeekDay', 0).ifNo(endsInDash)
     if (m.found) {
       dates = dates.splitAfter('#WeekDay')
     }
