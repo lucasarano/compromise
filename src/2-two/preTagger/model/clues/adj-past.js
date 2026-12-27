@@ -38,10 +38,10 @@ const adjPast = {
   afterWords: {
     // damaged by; charged back; charged out; crowded in; heated up; hammered down; settled for; settled the
     // obsessed with; known as; focused on; recorded at; settled between; dedicated to; pumped into
-    // charged us; charged us; shared his
+    // charged us; charged us; shared his; classified according to
     ...tagWords(
       'by back out in up down before after for the with as on at between to into us them his her ' +
-      'their our me',
+      'their our me according',
       past
     ),
     about: jj,

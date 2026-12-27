@@ -255,8 +255,8 @@ const rules = [
   // === nouns/nouns.js ===
 
   //'more' is not always an adverb
-  // due to [weather] → Noun
-  ['due to [#V]', NN],
+  // due to [weather], according to [plan] → Noun
+  ['(due|according) to [#V]', NN],
 
   // my first [thought] → Noun
   ['#Poss #Ord [#Past]', NN],
@@ -994,8 +994,8 @@ const rules = [
   ['^(and|but)? (then|please)? [#Inf] (yourself|yourselves)', Imp],
   // [look] what happened → Imperative
   ['^[#Inf] what .', Imp],
-  // [go] to it → Imperative
-  ['^[#Inf] (to|for|into|toward|here|there)', Imp],
+  // [go] to it, [act] according to plan → Imperative
+  ['^[#Inf] (to|for|into|toward|here|there|according)', Imp],
   // [maintain] eye contact → Imperative
   ['^[#Inf] #Adj? #Sing #Sing', Imp],
   // don't forget to [clean] → Imperative

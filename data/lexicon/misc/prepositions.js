@@ -1,5 +1,6 @@
 export default [
   'about',
+  'according to',
   'across',
   'after',
   'along',
