@@ -1,6 +1,7 @@
 import numOrdinal from './toOrdinal/numOrdinal.js'
 import textOrdinal from './toOrdinal/textOrdinal.js'
 import textCardinal from './toText/index.js'
+import textPlural, { isPlural } from './toText/plural.js'
 import makeSuffix from './suffix.js'
 import { Ord } from '../../../../2-two/preTagger/tagSet/_lib.js'
 
@@ -21,6 +22,10 @@ const format = function (obj, fmt) {
     return withPrefix(obj, numOrdinal(obj)) + obj.suffix
   }
   if (fmt === 'TextCardinal') {
+    // '90s' -> 'nineties'
+    if (isPlural(obj)) {
+      return textPlural(obj.num)
+    }
     const { prefix, suffix } = makeSuffix(obj)
     return prefix + textCardinal(obj) + suffix
   }
