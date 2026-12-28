@@ -41,6 +41,35 @@ test('fractions of multipliers:', function (t) {
   t.end()
 })
 
+test('fractions of multipliers without an article:', function (t) {
+  const arr = [
+    ['half million', 500000],
+    ['half-million', 500000],
+    ['quarter million', 250000],
+    ['quarter-million', 250000],
+    ['half billion', 500000000],
+    ['half-million people', 500000],
+    ['nearly half billion dollars', 500000000],
+  ]
+  arr.forEach(([str, num]) => {
+    t.deepEqual(nlp(str).numbers().get(), [num], here + str)
+  })
+  let doc = nlp('a half-million people')
+  t.deepEqual(doc.numbers().get(), [500000], here + 'a half-million')
+  doc = nlp('my half of the deal')
+  t.equal(doc.numbers().length, 0, here + 'my half of the deal')
+  doc = nlp('the second quarter million')
+  t.equal(doc.has('#Fraction'), false, here + 'not after an ordinal')
+  doc = nlp('three-quarter million')
+  t.notDeepEqual(doc.numbers().get(), [3000000], here + 'not after a cardinal')
+  doc = nlp('one quarter billion')
+  t.deepEqual(doc.numbers().get(), [250000000], here + 'one quarter billion')
+  doc = nlp('half million people')
+  doc.numbers().toNumber()
+  t.equal(doc.text(), '500000 people', here + 'toNumber')
+  t.end()
+})
+
 test('spoken decimals with multipliers:', function (t) {
   const arr = [
     ['six point five million', 6500000],
